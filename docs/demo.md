@@ -45,7 +45,7 @@ A person keeps a short list of things to do in the browser.
 - They delete a todo.
 - The list survives a page reload (`localStorage`).
 
-Build it with Vite, React and TypeScript, tested with Vitest and React Testing Library, as `AGENTS.md` says. `package.json` has the scripts `build`, `test` and `factory:setup` (`npm ci`). Keep it to one page.
+Build it with Vite, React and TypeScript, tested with Vitest and React Testing Library, as `AGENTS.md` says. `package.json` has the scripts `build` and `test`, next to the `factory:setup` that's already there. Keep it to one page.
 
 ### 1. Due dates, with overdue todos in red
 
