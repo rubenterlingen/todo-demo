@@ -59,7 +59,7 @@ export default function App() {
               onChange={() => toggle(t.id)}
             />
             <span style={{ textDecoration: t.done ? "line-through" : "none" }}>{t.text}</span>
-            <button onClick={() => remove(t.id)}>Delete</button>
+            <button aria-label={`Delete ${t.text}`} onClick={() => remove(t.id)}>Delete</button>
           </li>
         ))}
       </ul>

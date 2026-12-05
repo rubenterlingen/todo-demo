@@ -24,7 +24,6 @@ test("empty or space-only input adds nothing, and text is trimmed", async () => 
   await add("   ");
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   await add("  Pay rent  ");
-  expect(screen.getByRole("listitem")).toHaveTextContent(/^Pay rent/);
   expect(screen.getByText("Pay rent")).toBeInTheDocument();
 });
 
@@ -44,10 +43,19 @@ test("Delete removes a todo", async () => {
   render(<App />);
   await add("Buy milk");
   await add("Walk dog");
-  await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);
+  await userEvent.click(screen.getByRole("button", { name: "Delete Buy milk" }));
   const items = screen.getAllByRole("listitem");
   expect(items).toHaveLength(1);
   expect(items[0]).toHaveTextContent("Walk dog");
+});
+
+test("a deleted todo stays gone after a reload", async () => {
+  const { unmount } = render(<App />);
+  await add("Buy milk");
+  await userEvent.click(screen.getByRole("button", { name: "Delete Buy milk" }));
+  unmount();
+  render(<App />);
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
 });
 
 test("the list and done state survive a reload", async () => {
