@@ -1,0 +1,7 @@
+{
+  "name": "todo-demo",
+  "private": true,
+  "scripts": {
+    "factory:setup": "npm ci"
+  }
+}
