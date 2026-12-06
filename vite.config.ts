@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // Lets src/theme.test.ts read index.css; otherwise tests see it as empty.
+    css: { include: [/index\.css/] },
     setupFiles: "./src/setupTests.ts",
   },
 });
