@@ -70,3 +70,19 @@ test("the list and done state survive a reload", async () => {
   expect(boxes[0]).not.toBeChecked();
   expect(boxes[1]).toBeChecked();
 });
+
+test("the Add button adds a todo and empties the input", async () => {
+  render(<App />);
+  await userEvent.type(screen.getByRole("textbox"), "  Buy milk  ");
+  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  expect(screen.getByText("Buy milk")).toBeInTheDocument();
+  expect(screen.getByRole("textbox")).toHaveValue("");
+});
+
+test("the Add button adds nothing when the input is empty or only spaces", async () => {
+  render(<App />);
+  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  await userEvent.type(screen.getByRole("textbox"), "   ");
+  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+});

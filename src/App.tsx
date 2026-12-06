@@ -40,29 +40,54 @@ export default function App() {
 
   return (
     <main>
-      <h1>Todos</h1>
-      <form onSubmit={add}>
-        <input
-          aria-label="New todo"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="What needs doing?"
-        />
-      </form>
-      <ul>
-        {todos.map((t) => (
-          <li key={t.id}>
-            <input
-              type="checkbox"
-              aria-label={t.text}
-              checked={t.done}
-              onChange={() => toggle(t.id)}
-            />
-            <span style={{ textDecoration: t.done ? "line-through" : "none" }}>{t.text}</span>
-            <button aria-label={`Delete ${t.text}`} onClick={() => remove(t.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+      <header className="bg-brand px-4 pt-5 pb-12 text-center text-white">
+        <h1 className="text-3xl font-extrabold tracking-tight">Todos</h1>
+      </header>
+      <div className="mx-auto -mt-8 w-full max-w-xl bg-white shadow-lg sm:rounded-2xl">
+        <form onSubmit={add} className="flex gap-2 p-4">
+          <input
+            aria-label="New todo"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="What needs doing?"
+            className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-3 focus:outline-2 focus:outline-brand"
+          />
+          <button
+            type="submit"
+            className="rounded-lg bg-brand px-5 py-3 font-bold text-white focus:outline-2 focus:outline-offset-2 focus:outline-brand"
+          >
+            Add
+          </button>
+        </form>
+        <ul>
+          {todos.map((t) => (
+            <li key={t.id} className="flex items-center gap-1 border-t border-gray-200 pr-1">
+              <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
+                <input
+                  type="checkbox"
+                  aria-label={t.text}
+                  checked={t.done}
+                  onChange={() => toggle(t.id)}
+                  className="size-6 accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                />
+              </label>
+              <span
+                className="min-w-0 flex-1 break-words py-3"
+                style={{ textDecoration: t.done ? "line-through" : "none" }}
+              >
+                {t.text}
+              </span>
+              <button
+                aria-label={`Delete ${t.text}`}
+                onClick={() => remove(t.id)}
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-2xl text-gray-500 hover:text-accent active:text-accent focus-visible:outline-2 focus-visible:outline-brand"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 }
