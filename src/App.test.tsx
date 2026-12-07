@@ -86,3 +86,10 @@ test("the Add button adds nothing when the input is empty or only spaces", async
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
 });
+
+test("the header is pinned to the top and the card starts below it", () => {
+  render(<App />);
+  const header = screen.getByRole("banner");
+  expect(header).toHaveClass("sticky", "top-0");
+  expect(screen.getByRole("textbox").closest("div")).not.toHaveClass("-mt-8");
+});
