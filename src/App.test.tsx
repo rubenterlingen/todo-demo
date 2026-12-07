@@ -5,7 +5,7 @@ import App from "./App";
 beforeEach(() => localStorage.clear());
 
 async function add(text: string) {
-  await userEvent.type(screen.getByLabelText("New todo"), `${text}{Enter}`);
+  await userEvent.type(screen.getByRole("textbox"), `${text}{Enter}`);
 }
 
 test("Enter adds a todo to the bottom and empties the input", async () => {
@@ -15,7 +15,7 @@ test("Enter adds a todo to the bottom and empties the input", async () => {
   const items = screen.getAllByRole("listitem");
   expect(items[0]).toHaveTextContent("Buy milk");
   expect(items[1]).toHaveTextContent("Walk dog");
-  expect(screen.getByLabelText("New todo")).toHaveValue("");
+  expect(screen.getByRole("textbox")).toHaveValue("");
 });
 
 test("empty or space-only input adds nothing, and text is trimmed", async () => {
@@ -73,16 +73,16 @@ test("the list and done state survive a reload", async () => {
 
 test("the Add button adds a todo and empties the input", async () => {
   render(<App />);
-  await userEvent.type(screen.getByLabelText("New todo"), "  Buy milk  ");
+  await userEvent.type(screen.getByRole("textbox"), "  Buy milk  ");
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(screen.getByText("Buy milk")).toBeInTheDocument();
-  expect(screen.getByLabelText("New todo")).toHaveValue("");
+  expect(screen.getByRole("textbox")).toHaveValue("");
 });
 
 test("the Add button adds nothing when the input is empty or only spaces", async () => {
   render(<App />);
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
-  await userEvent.type(screen.getByLabelText("New todo"), "   ");
+  await userEvent.type(screen.getByRole("textbox"), "   ");
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
 });
@@ -91,7 +91,7 @@ test("on phones the header is pinned and the card starts below it; on wider scre
   render(<App />);
   const header = screen.getByRole("banner");
   expect(header).toHaveClass("sticky", "top-0", "sm:static");
-  const card = screen.getByLabelText("New todo").closest("div");
+  const card = screen.getByRole("textbox").closest("div");
   expect(card).not.toHaveClass("-mt-8");
   expect(card).toHaveClass("sm:-mt-8");
 });
