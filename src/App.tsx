@@ -16,6 +16,7 @@ function load(): Todo[] {
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(load);
   const [text, setText] = useState("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(todos));
@@ -38,6 +39,9 @@ export default function App() {
     setTodos(todos.filter((t) => t.id !== id));
   }
 
+  const needle = query.trim().toLowerCase();
+  const shown = todos.filter((t) => t.text.toLowerCase().includes(needle));
+
   return (
     <main>
       <header className="sticky top-0 bg-brand px-4 pt-5 pb-5 text-center text-white sm:static sm:pb-12">
@@ -59,8 +63,21 @@ export default function App() {
             Add
           </button>
         </form>
+        <div className="px-4 pb-4">
+          <input
+            type="search"
+            aria-label="Search todos"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search todos"
+            className="w-full rounded-lg border border-gray-300 px-3 py-3 focus:outline-2 focus:outline-brand"
+          />
+        </div>
+        {todos.length > 0 && shown.length === 0 && (
+          <p className="border-t border-gray-200 px-4 py-3 text-gray-500">No todos match</p>
+        )}
         <ul>
-          {todos.map((t) => (
+          {shown.map((t) => (
             <li key={t.id} className="flex items-center gap-1 border-t border-gray-200 pr-1">
               <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
                 <input

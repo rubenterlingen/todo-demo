@@ -5,7 +5,7 @@ import App from "./App";
 beforeEach(() => localStorage.clear());
 
 async function add(text: string) {
-  await userEvent.type(screen.getByRole("textbox"), `${text}{Enter}`);
+  await userEvent.type(screen.getByLabelText("New todo"), `${text}{Enter}`);
 }
 
 test("Enter adds a todo to the bottom and empties the input", async () => {
@@ -15,7 +15,7 @@ test("Enter adds a todo to the bottom and empties the input", async () => {
   const items = screen.getAllByRole("listitem");
   expect(items[0]).toHaveTextContent("Buy milk");
   expect(items[1]).toHaveTextContent("Walk dog");
-  expect(screen.getByRole("textbox")).toHaveValue("");
+  expect(screen.getByLabelText("New todo")).toHaveValue("");
 });
 
 test("empty or space-only input adds nothing, and text is trimmed", async () => {
@@ -73,16 +73,16 @@ test("the list and done state survive a reload", async () => {
 
 test("the Add button adds a todo and empties the input", async () => {
   render(<App />);
-  await userEvent.type(screen.getByRole("textbox"), "  Buy milk  ");
+  await userEvent.type(screen.getByLabelText("New todo"), "  Buy milk  ");
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(screen.getByText("Buy milk")).toBeInTheDocument();
-  expect(screen.getByRole("textbox")).toHaveValue("");
+  expect(screen.getByLabelText("New todo")).toHaveValue("");
 });
 
 test("the Add button adds nothing when the input is empty or only spaces", async () => {
   render(<App />);
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
-  await userEvent.type(screen.getByRole("textbox"), "   ");
+  await userEvent.type(screen.getByLabelText("New todo"), "   ");
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
 });
@@ -91,7 +91,63 @@ test("on phones the header is pinned and the card starts below it; on wider scre
   render(<App />);
   const header = screen.getByRole("banner");
   expect(header).toHaveClass("sticky", "top-0", "sm:static");
-  const card = screen.getByRole("textbox").closest("div");
+  const card = screen.getByLabelText("New todo").closest("div");
   expect(card).not.toHaveClass("-mt-8");
   expect(card).toHaveClass("sm:-mt-8");
+});
+
+describe("search", () => {
+  const search = () => screen.getByLabelText("Search todos");
+
+  test("shows only matching todos, ignoring case and surrounding spaces", async () => {
+    render(<App />);
+    await add("Buy milk");
+    await add("Walk dog");
+    await userEvent.type(search(), "  MILK ");
+    expect(screen.getByText("Buy milk")).toBeInTheDocument();
+    expect(screen.queryByText("Walk dog")).not.toBeInTheDocument();
+  });
+
+  test("clearing the search brings every todo back, and none were deleted", async () => {
+    render(<App />);
+    await add("Buy milk");
+    await add("Walk dog");
+    await userEvent.type(search(), "milk");
+    expect(JSON.parse(localStorage.getItem("todos")!)).toHaveLength(2);
+    await userEvent.clear(search());
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  test("ticking and deleting work while searching", async () => {
+    render(<App />);
+    await add("Buy milk");
+    await add("Walk dog");
+    await userEvent.type(search(), "milk");
+    await userEvent.click(screen.getByRole("checkbox"));
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    await userEvent.click(screen.getByLabelText("Delete Buy milk"));
+    expect(screen.getByText("No todos match")).toBeInTheDocument();
+    await userEvent.clear(search());
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText("Walk dog")).toBeInTheDocument();
+  });
+
+  test("says so when nothing matches, but not when there are no todos", async () => {
+    render(<App />);
+    expect(screen.queryByText("No todos match")).not.toBeInTheDocument();
+    await add("Buy milk");
+    await userEvent.type(search(), "zzz");
+    expect(screen.getByText("No todos match")).toBeInTheDocument();
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  test("the search is not saved across a reload", async () => {
+    const { unmount } = render(<App />);
+    await add("Buy milk");
+    await userEvent.type(search(), "zzz");
+    unmount();
+    render(<App />);
+    expect(search()).toHaveValue("");
+    expect(screen.getByText("Buy milk")).toBeInTheDocument();
+  });
 });
