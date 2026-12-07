@@ -19,3 +19,7 @@ _Avoid_: Completed, checked, finished
 **Open**:
 A todo that isn't done.
 _Avoid_: Active, pending, unchecked
+
+**Search**:
+Words a person types to see only the todos whose text holds them, in any upper or lower case. The other todos are only hidden, never deleted, and the search is forgotten when the page reloads.
+_Avoid_: Filter, find, query
