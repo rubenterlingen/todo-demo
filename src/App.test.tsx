@@ -95,3 +95,59 @@ test("on phones the header is pinned and the card starts below it; on wider scre
   expect(card).not.toHaveClass("-mt-8");
   expect(card).toHaveClass("sm:-mt-8");
 });
+
+describe("search", () => {
+  const search = () => screen.getByLabelText("Search todos");
+
+  test("shows only matching todos, ignoring case and surrounding spaces", async () => {
+    render(<App />);
+    await add("Buy milk");
+    await add("Walk dog");
+    await userEvent.type(search(), "  MILK ");
+    expect(screen.getByText("Buy milk")).toBeInTheDocument();
+    expect(screen.queryByText("Walk dog")).not.toBeInTheDocument();
+  });
+
+  test("clearing the search brings every todo back, and none were deleted", async () => {
+    render(<App />);
+    await add("Buy milk");
+    await add("Walk dog");
+    await userEvent.type(search(), "milk");
+    expect(JSON.parse(localStorage.getItem("todos")!)).toHaveLength(2);
+    await userEvent.clear(search());
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  test("ticking and deleting work while searching", async () => {
+    render(<App />);
+    await add("Buy milk");
+    await add("Walk dog");
+    await userEvent.type(search(), "milk");
+    await userEvent.click(screen.getByRole("checkbox"));
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    await userEvent.click(screen.getByLabelText("Delete Buy milk"));
+    expect(screen.getByText("No todos match")).toBeInTheDocument();
+    await userEvent.clear(search());
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText("Walk dog")).toBeInTheDocument();
+  });
+
+  test("says so when nothing matches, but not when there are no todos", async () => {
+    render(<App />);
+    expect(screen.queryByText("No todos match")).not.toBeInTheDocument();
+    await add("Buy milk");
+    await userEvent.type(search(), "zzz");
+    expect(screen.getByText("No todos match")).toBeInTheDocument();
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  test("the search is not saved across a reload", async () => {
+    const { unmount } = render(<App />);
+    await add("Buy milk");
+    await userEvent.type(search(), "zzz");
+    unmount();
+    render(<App />);
+    expect(search()).toHaveValue("");
+    expect(screen.getByText("Buy milk")).toBeInTheDocument();
+  });
+});
