@@ -40,10 +40,10 @@ export default function App() {
 
   return (
     <main>
-      <header className="bg-brand px-4 pt-5 pb-12 text-center text-white">
+      <header className="sticky top-0 bg-brand px-4 pt-5 pb-5 text-center text-white sm:static sm:pb-12">
         <h1 className="text-3xl font-extrabold tracking-tight">Todos</h1>
       </header>
-      <div className="mx-auto -mt-8 w-full max-w-xl bg-white shadow-lg sm:rounded-2xl">
+      <div className="mx-auto w-full max-w-xl bg-white shadow-lg sm:-mt-8 sm:rounded-2xl">
         <form onSubmit={add} className="flex gap-2 p-4">
           <input
             aria-label="New todo"
