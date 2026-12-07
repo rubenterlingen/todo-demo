@@ -1,0 +1,3 @@
+# The header is pinned only on phones; on wider screens the card overlaps it
+
+On phones (narrower than 640px, Tailwind's `sm`) the purple header is pinned to the top (`sticky top-0`), because Safari on iPhone colours its top bar from what sits at the top edge of the screen and ignores the `theme-color` tag in a normal tab (#7). On wider screens the header scrolls away (`sm:static sm:pb-12`) and the white card overlaps it (`sm:-mt-8`), because the owner likes that look and asked to keep it (#12). A change to the header or the card keeps both layouts; don't merge them into one without asking the owner.
