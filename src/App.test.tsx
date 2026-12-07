@@ -87,9 +87,11 @@ test("the Add button adds nothing when the input is empty or only spaces", async
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
 });
 
-test("the header is pinned to the top and the card starts below it", () => {
+test("on phones the header is pinned and the card starts below it; on wider screens the card overlaps it", () => {
   render(<App />);
   const header = screen.getByRole("banner");
-  expect(header).toHaveClass("sticky", "top-0");
-  expect(screen.getByRole("textbox").closest("div")).not.toHaveClass("-mt-8");
+  expect(header).toHaveClass("sticky", "top-0", "sm:static");
+  const card = screen.getByRole("textbox").closest("div");
+  expect(card).not.toHaveClass("-mt-8");
+  expect(card).toHaveClass("sm:-mt-8");
 });
